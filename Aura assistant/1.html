@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura, My Virtual Assistant</title>
+    <script src="https://kit.fontawesome.com/17d4cfd3be.js" crossorigin="anonymous"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Protest+Guerrilla&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #0a0a23 0%, #000000 70%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: linear-gradient(45deg, #00bfff, #1e90ff, #4169e1);
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+            box-shadow: 0 0 10px #00bfff, 0 0 20px #1e90ff;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main content container */
+        .main-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            flex-direction: column;
+        }
+
+        .image-container {
+            position: relative;
+        }
+
+        #logo {
+            margin-top: 10px;
+            width: 25vw;
+            min-width: 200px;
+            max-width: 300px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+            box-shadow: 
+                0 0 30px rgba(0, 191, 255, 0.8),
+                0 0 60px rgba(30, 144, 255, 0.6),
+                0 0 90px rgba(65, 105, 225, 0.4),
+                inset 0 0 30px rgba(0, 191, 255, 0.2);
+            animation: logoGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes logoGlow {
+            0% {
+                box-shadow: 
+                    0 0 30px rgba(0, 191, 255, 0.8),
+                    0 0 60px rgba(30, 144, 255, 0.6),
+                    0 0 90px rgba(65, 105, 225, 0.4),
+                    inset 0 0 30px rgba(0, 191, 255, 0.2);
+            }
+            100% {
+                box-shadow: 
+                    0 0 50px rgba(0, 191, 255, 1),
+                    0 0 80px rgba(30, 144, 255, 0.8),
+                    0 0 120px rgba(65, 105, 225, 0.6),
+                    inset 0 0 40px rgba(0, 191, 255, 0.3);
+            }
+        }
+
+        #logo:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 
+                0 0 60px rgba(255, 69, 0, 0.9),
+                0 0 100px rgba(255, 140, 0, 0.7),
+                0 0 140px rgba(255, 215, 0, 0.5),
+                inset 0 0 40px rgba(255, 69, 0, 0.3);
+        }
+
+        /* Flame ring around logo */
+        .flame-ring {
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            right: -20px;
+            bottom: -20px;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-container:hover .flame-ring {
+            opacity: 1;
+            animation: flameRing 2s ease-in-out infinite;
+        }
+
+        @keyframes flameRing {
+            0%, 100% {
+                box-shadow: 
+                    0 0 20px rgba(255, 69, 0, 0.8),
+                    0 0 40px rgba(255, 140, 0, 0.6),
+                    0 0 60px rgba(255, 215, 0, 0.4);
+            }
+            50% {
+                box-shadow: 
+                    0 0 40px rgba(255, 69, 0, 1),
+                    0 0 60px rgba(255, 140, 0, 0.8),
+                    0 0 80px rgba(255, 215, 0, 0.6);
+            }
+        }
+
+        h1 {
+            color: #fff;
+            font-family: "Orbitron", sans-serif;
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(0, 191, 255, 0.8);
+            animation: titlePulse 4s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(0, 191, 255, 0.8);
+            }
+            50% {
+                text-shadow: 0 0 30px rgba(0, 191, 255, 1), 0 0 40px rgba(30, 144, 255, 0.8);
+            }
+        }
+
+        #name {
+            color: #00bfff;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            display: inline-block;
+            animation: nameFlicker 3s ease-in-out infinite alternate;
+            position: relative;
+        }
+
+        @keyframes nameFlicker {
+            0%, 100% {
+                color: #00bfff;
+                text-shadow: 
+                    0 0 10px #00bfff,
+                    0 0 20px #1e90ff,
+                    0 0 30px #4169e1;
+            }
+            50% {
+                color: #1e90ff;
+                text-shadow: 
+                    0 0 15px #1e90ff,
+                    0 0 25px #4169e1,
+                    0 0 35px #0000ff;
+            }
+        }
+
+        #va {
+            color: #4169e1;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            display: inline-block;
+            animation: vaGlow 3s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes vaGlow {
+            0%, 100% {
+                color: #4169e1;
+                text-shadow: 
+                    0 0 10px #4169e1,
+                    0 0 20px #1e90ff,
+                    0 0 30px #00bfff;
+            }
+            50% {
+                color: #1e90ff;
+                text-shadow: 
+                    0 0 15px #1e90ff,
+                    0 0 25px #00bfff,
+                    0 0 35px #87ceeb;
+            }
+        }
+
+        #voice {
+            width: 150px;
+            border-radius: 50%;
+            display: none;
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.8);
+            animation: voicePulse 1s ease-in-out infinite;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(0, 191, 255, 0.8);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 50px rgba(0, 191, 255, 1);
+            }
+        }
+
+        #btn {
+            width: clamp(250px, 40%, 400px);
+            background: linear-gradient(45deg, #0a0a23, #1e3a8a, #3b82f6, #1e3a8a, #0a0a23);
+            background-size: 400% 400%;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            font-family: "Orbitron", sans-serif;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 8px 32px rgba(0, 191, 255, 0.3),
+                0 0 0 1px rgba(0, 191, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: buttonGradient 3s ease infinite;
+        }
+
+        @keyframes buttonGradient {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        #btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        #btn:hover::before {
+            left: 100%;
+        }
+
+        #btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 12px 40px rgba(0, 191, 255, 0.4),
+                0 0 60px rgba(255, 69, 0, 0.3),
+                0 0 0 1px rgba(0, 191, 255, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: rgba(0, 191, 255, 0.5);
+        }
+
+        #btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        #btn i {
+            font-size: 22px;
+            animation: microphoneGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes microphoneGlow {
+            0%, 100% {
+                color: #00bfff;
+                text-shadow: 0 0 10px #00bfff;
+            }
+            50% {
+                color: #1e90ff;
+                text-shadow: 0 0 15px #1e90ff, 0 0 25px #4169e1;
+            }
+        }
+
+        /* Flame particles around button on hover */
+        .flame-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #ff4500 0%, #ff6b00 50%, transparent 100%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        #btn:hover .flame-particle {
+            animation: flameParticle 1.5s ease-out infinite;
+        }
+
+        @keyframes flameParticle {
+            0% {
+                opacity: 1;
+                transform: scale(0) translateY(0);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1) translateY(-20px);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5) translateY(-40px);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-content {
+                gap: 20px;
+            }
+            
+            #logo {
+                width: 40vw;
+                min-width: 150px;
+            }
+            
+            h1 {
+                margin: 15px 0;
+            }
+        }
+
+        /* Additional flame effects */
+        .flame-trail {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .flame-trail::before,
+        .flame-trail::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, #ff4500, #ff8c00, transparent);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .image-container:hover .flame-trail::before {
+            animation: flameTrail1 2s ease-out infinite;
+        }
+
+        .image-container:hover .flame-trail::after {
+            animation: flameTrail2 2s ease-out infinite 0.5s;
+        }
+
+        @keyframes flameTrail1 {
+            0% {
+                opacity: 0;
+                transform: translate(-50px, -50px) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(30px, -80px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(80px, -120px) scale(0.5);
+            }
+        }
+
+        @keyframes flameTrail2 {
+            0% {
+                opacity: 0;
+                transform: translate(50px, -50px) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-30px, -80px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-80px, -120px) scale(0.5);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="main-content">
+        <div class="image-container">
+            <img src="logo.png" alt="logo" id="logo" class="hover-image">
+            <div class="flame-ring"></div>
+            <div class="flame-trail"></div>
+        </div>
+        
+        <h1>I'm <span id="name">Aura</span>, Your <span id="va">Virtual Assistant</span></h1>
+        
+        <img src="voiceR.gif" alt="voice-gif" id="voice">
+        
+        <button id="btn">
+            <i class="fa-solid fa-microphone"></i>
+            <span id="content">Click here to talk to me</span>
+            <!-- Flame particles for button hover effect -->
+            <div class="flame-particle" style="top: 20%; left: 10%;"></div>
+            <div class="flame-particle" style="top: 60%; left: 20%;"></div>
+            <div class="flame-particle" style="top: 30%; left: 80%;"></div>
+            <div class="flame-particle" style="top: 70%; left: 90%;"></div>
+        </button>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            // Random starting position
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.animationDuration = (Math.random() * 3 + 6) + 's';
+            
+            document.getElementById('particles').appendChild(particle);
+            
+            // Remove particle after animation
+            setTimeout(() => {
+                particle.remove();
+            }, 10000);
+        }
+
+        // Create particles continuously
+        setInterval(createParticle, 200);
+
+        // Main elements
+        const btn = document.querySelector("#btn");
+        const content = document.querySelector("#content");
+        const voice = document.querySelector("#voice");
+        const logo = document.getElementById('logo');
+
+        // Authentication system
+        let isUnlocked = false;  
+        const voicePassword = "unlock aura";
+
+        // 🔥 COMPREHENSIVE AURA COMMANDS DATASET
+        const AURA_COMMANDS_DATASET = {
+            // 💻 WINDOWS APPLICATIONS
+            windowsApps: {
+                "open notepad": {
+                    action: () => window.open("ms-notepad:", "_blank"),
+                    speech: "Opening Notepad...",
+                    fallback: () => window.open("https://notepad-online.com/", "_blank")
+                },
+                "open calculator": {
+                    action: () => window.open("calculator:", "_blank"),
+                    speech: "Opening Calculator...",
+                    fallback: () => window.open("https://www.google.com/search?q=calculator", "_blank")
+                },
+                "open paint": {
+                    action: () => window.open("ms-paint:", "_blank"),
+                    speech: "Opening Paint...",
+                    fallback: () => window.open("https://kleki.com/", "_blank")
+                },
+                "open file explorer": {
+                    action: () => window.open("ms-explorer:", "_blank"),
+                    speech: "Opening File Explorer...",
+                    fallback: () => speak("File Explorer can only be opened on desktop")
+                },
+                "open task manager": {
+                    action: () => window.open("taskmgr:", "_blank"),
+                    speech: "Opening Task Manager...",
+                    fallback: () => speak("Task Manager can only be opened on desktop")
+                },
+                "open control panel": {
+                    action: () => window.open("ms-settings:", "_blank"),
+                    speech: "Opening Control Panel...",
+                    fallback: () => speak("Control Panel can only be opened on desktop")
+                },
+                "open command prompt": {
+                    action: () => window.open("ms-cmd:", "_blank"),
+                    speech: "Opening Command Prompt...",
+                    fallback: () => window.open("https://replit.com/languages/bash", "_blank")
+                },
+                "open powershell": {
+                    action: () => window.open("ms-powershell:", "_blank"),
+                    speech: "Opening PowerShell...",
+                    fallback: () => window.open("https://replit.com/languages/powershell", "_blank")
+                },
+                "open word": {
+                    action: () => window.open("ms-word:", "_blank"),
+                    speech: "Opening Microsoft Word...",
+                    fallback: () => window.open("https://office.live.com/start/Word.aspx", "_blank")
+                },
+                "open excel": {
+                    action: () => window.open("ms-excel:", "_blank"),
+                    speech: "Opening Microsoft Excel...",
+                    fallback: () => window.open("https://office.live.com/start/Excel.aspx", "_blank")
+                },
+                "open powerpoint": {
+                    action: () => window.open("ms-powerpoint:", "_blank"),
+                    speech: "Opening PowerPoint...",
+                    fallback: () => window.open("https://office.live.com/start/PowerPoint.aspx", "_blank")
+                },
+                "open outlook": {
+                    action: () => window.open("ms-outlook:", "_blank"),
+                    speech: "Opening Outlook...",
+                    fallback: () => window.open("https://outlook.live.com/", "_blank")
+                },
+                "open visual studio code": {
+                    action: () => window.open("vscode:", "_blank"),
+                    speech: "Opening Visual Studio Code...",
+                    fallback: () => window.open("https://vscode.dev/", "_blank")
+                }
+            },
+
+            // 🌐 WEBSITES DATASET
+            websites: {
+                // Search Engines
+                "open google": {
+                    url: "https://www.google.com/",
+                    speech: "Opening Google..."
+                },
+                "open bing": {
+                    url: "https://www.bing.com/",
+                    speech: "Opening Bing..."
+                },
+                "open yahoo": {
+                    url: "https://www.yahoo.com/",
+                    speech: "Opening Yahoo..."
+                },
+                "open duckduckgo": {
+                    url: "https://duckduckgo.com/",
+                    speech: "Opening DuckDuckGo..."
+                },
+
+                // Social Media
+                "open facebook": {
+                    url: "https://www.facebook.com/",
+                    speech: "Opening Facebook..."
+                },
+                "open twitter": {
+                    url: "https://twitter.com/",
+                    speech: "Opening Twitter..."
+                },
+                "open instagram": {
+                    url: "https://www.instagram.com/",
+                    speech: "Opening Instagram..."
+                },
+                "open linkedin": {
+                    url: "https://www.linkedin.com/",
+                    speech: "Opening LinkedIn..."
+                },
+                "open whatsapp": {
+                    url: "https://web.whatsapp.com/",
+                    speech: "Opening WhatsApp Web..."
+                },
+                "open telegram": {
+                    url: "https://web.telegram.org/",
+                    speech: "Opening Telegram Web..."
+                },
+                "open discord": {
+                    url: "https://discord.com/app",
+                    speech: "Opening Discord..."
+                },
+                "open reddit": {
+                    url: "https://www.reddit.com/",
+                    speech: "Opening Reddit..."
+                },
+
+                // Entertainment
+                "open youtube": {
+                    url: "https://www.youtube.com/",
+                    speech: "Opening YouTube..."
+                },
+                "open netflix": {
+                    url: "https://www.netflix.com/",
+                    speech: "Opening Netflix..."
+                },
+                "open spotify": {
+                    url: "https://open.spotify.com/",
+                    speech: "Opening Spotify..."
+                },
+                "open amazon prime": {
+                    url: "https://www.primevideo.com/",
+                    speech: "Opening Amazon Prime Video..."
+                },
+                "open disney plus": {
+                    url: "https://www.disneyplus.com/",
+                    speech: "Opening Disney Plus..."
+                },
+                "open twitch": {
+                    url: "https://www.twitch.tv/",
+                    speech: "Opening Twitch..."
+                },
+
+                // Education & Learning
+                "open coursera": {
+                    url: "https://www.coursera.org/",
+                    speech: "Opening Coursera..."
+                },
+                "open udemy": {
+                    url: "https://www.udemy.com/",
+                    speech: "Opening Udemy..."
+                },
+                "open khan academy": {
+                    url: "https://www.khanacademy.org/",
+                    speech: "Opening Khan Academy..."
+                },
+                "open edx": {
+                    url: "https://www.edx.org/",
+                    speech: "Opening edX..."
+                },
+                "open wikipedia": {
+                    url: "https://www.wikipedia.org/",
+                    speech: "Opening Wikipedia..."
+                },
+
+                // Development & Tech
+                "open github": {
+                    url: "https://github.com/",
+                    speech: "Opening GitHub..."
+                },
+                "open stackoverflow": {
+                    url: "https://stackoverflow.com/",
+                    speech: "Opening Stack Overflow..."
+                },
+                "open codepen": {
+                    url: "https://codepen.io/",
+                    speech: "Opening CodePen..."
+                },
+                "open replit": {
+                    url: "https://replit.com/",
+                    speech: "Opening Replit..."
+                },
+                "open chatgpt": {
+                    url: "https://chatgpt.com/",
+                    speech: "Opening ChatGPT..."
+                },
+                "open claude": {
+                    url: "https://claude.ai/",
+                    speech: "Opening Claude AI..."
+                },
+
+                // Cybersecurity
+                "open tryhackme": {
+                    url: "https://tryhackme.com/",
+                    speech: "Opening TryHackMe..."
+                },
+                "open hackthebox": {
+                    url: "https://www.hackthebox.com/",
+                    speech: "Opening Hack The Box..."
+                },
+                "open ctftime": {
+                    url: "https://ctftime.org/",
+                    speech: "Opening CTFtime..."
+                },
+                "open vulnhub": {
+                    url: "https://www.vulnhub.com/",
+                    speech: "Opening VulnHub..."
+                },
+                "open portswigger": {
+                    url: "https://portswigger.net/web-security",
+                    speech: "Opening PortSwigger Web Security Academy..."
+                },
+
+                // E-commerce
+                "open amazon": {
+                    url: "https://www.amazon.com/",
+                    speech: "Opening Amazon..."
+                },
+                "open flipkart": {
+                    url: "https://www.flipkart.com/",
+                    speech: "Opening Flipkart..."
+                },
+                "open ebay": {
+                    url: "https://www.ebay.com/",
+                    speech: "Opening eBay..."
+                },
+
+                // Email
+                "open gmail": {
+                    url: "https://mail.google.com/",
+                    speech: "Opening Gmail..."
+                },
+                "open yahoo mail": {
+                    url: "https://mail.yahoo.com/",
+                    speech: "Opening Yahoo Mail..."
+                },
+
+                // Cloud Storage
+                "open google drive": {
+                    url: "https://drive.google.com/",
+                    speech: "Opening Google Drive..."
+                },
+                "open dropbox": {
+                    url: "https://www.dropbox.com/",
+                    speech: "Opening Dropbox..."
+                },
+                "open onedrive": {
+                    url: "https://onedrive.live.com/",
+                    speech: "Opening OneDrive..."
+                },
+
+                // Maps & Travel
+                "open google maps": {
+                    url: "https://maps.google.com/",
+                    speech: "Opening Google Maps..."
+                },
+                "open booking": {
+                    url: "https://www.booking.com/",
+                    speech: "Opening Booking.com..."
+                },
+                "open airbnb": {
+                    url: "https://www.airbnb.com/",
+                    speech: "Opening Airbnb..."
+                }
+            }
+        };
+
+        // Make assistant speak
+        function speak(text) {
+            let text_speak = new SpeechSynthesisUtterance(text);
+            text_speak.rate = 1;
+            text_speak.pitch = 1;
+            text_speak.volume = 1;
+            text_speak.lang = 'en-GB';
+            window.speechSynthesis.speak(text_speak);
+        }
+
+        // Wish based on time
+        function wishMe() {
+            let day = new Date();
+            let hrs = day.getHours();
+            
+            if(hrs >= 3 && hrs < 12) {
+                speak("Good morning, please unlock me to continue.");
+            }
+            else if(hrs >= 12 && hrs < 18) {
+                speak("Good afternoon, please unlock me to continue.");
+            }
+            else {
+                speak("Good evening, please unlock me to continue.");
+            }
+        }
+
+        // Execute command from dataset
+        function executeCommand(commandKey, dataset) {
+            const command = dataset[commandKey];
+            if (!command) return false;
+
+            speak(command.speech);
+
+            if (command.url) {
+                // Website command
+                window.open(command.url, "_blank");
+            } else if (command.action) {
+                // Application command
+                try {
+                    command.action();
+                } catch (error) {
+                    console.error('Primary action failed:', error);
+                    if (command.fallback) {
+                        command.fallback();
+                    }
+                }
+            }
+            return true;
+        }
+
+        // Find and execute command from datasets
+        function processDatasetCommand(message) {
+            // Check websites first
+            for (let key in AURA_COMMANDS_DATASET.websites) {
+                if (message.includes(key) || message.includes(key.replace('open ', '')) || 
+                    message.includes('go to ' + key.replace('open ', ''))) {
+                    return executeCommand(key, AURA_COMMANDS_DATASET.websites);
+                }
+            }
+
+            // Check Windows applications
+            for (let key in AURA_COMMANDS_DATASET.windowsApps) {
+                if (message.includes(key) || message.includes(key.replace('open ', ''))) {
+                    return executeCommand(key, AURA_COMMANDS_DATASET.windowsApps);
+                }
+            }
+
+            return false;
+        }
+
+        // Main command processing function
+        function takeCommand(message) {
+            btn.style.display = 'flex';
+            voice.style.display = 'none';
+            btn.style.background = 'linear-gradient(45deg, #0a0a23, #1e3a8a, #3b82f6, #1e3a8a, #0a0a23)';
+
+            // Authentication system
+            if (!isUnlocked) {
+                if (message.includes(voicePassword)) {  
+                    speak("Access granted. You are now unlocked.");
+                    isUnlocked = true;
+                    return;       
+
+
+                }
+            }            else {
+                if (message.includes("lock aura")) {
+                    speak("Locking Aura. Goodbye!");
+                    isUnlocked = false;
+                    return;
+                }
+            }
+        }
